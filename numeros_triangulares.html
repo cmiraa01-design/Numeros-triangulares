@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador de Números Triangulares</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente matemática para las fórmulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Estilos para las pestañas */
+        .tab-btn {
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn.active {
+            color: #4f46e5; /* indigo-600 */
+            border-bottom-color: #4f46e5;
+            background-color: #eef2ff; /* indigo-50 */
+        }
+
+        canvas {
+            background: #ffffff;
+            border-radius: 0.5rem;
+            /* El borde se maneja con tailwind */
+        }
+        
+        .formula-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold shadow-md">T</div>
+                <h1 class="text-xl font-bold text-indigo-900">Números Triangulares</h1>
+            </div>
+            
+            <!-- Navegación de Pestañas -->
+            <nav class="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+                <button onclick="switchTab('def')" id="btn-def" class="tab-btn active px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-indigo-600">
+                    Definición
+                </button>
+                <button onclick="switchTab('form')" id="btn-form" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-indigo-600">
+                    Fórmula
+                </button>
+                <button onclick="switchTab('rep')" id="btn-rep" class="tab-btn px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:text-indigo-600">
+                    Representación
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 max-w-4xl mx-auto w-full">
+        
+        <!-- CONTENIDO: DEFINICIÓN -->
+        <section id="content-def" class="tab-content">
+            <div class="bg-white p-8 rounded-2xl card-shadow max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    ¿Qué son los Números Triangulares?
+                </h2>
+                
+                <div class="prose text-gray-600 leading-relaxed space-y-4">
+                    <p>
+                        Un <strong>número triangular</strong> cuenta objetos dispuestos en un triángulo equilátero. 
+                        Es una secuencia de números figurados, donde cada número representa un triángulo cada vez más grande.
+                    </p>
+                    <p>
+                        Imagina bolas de billar:
+                    </p>
+                    <ul class="list-disc pl-5 space-y-2">
+                        <li>El primer triángulo tiene solo <strong>1</strong> bola.</li>
+                        <li>El segundo añade una fila de 2 bolas debajo (Total: 1 + 2 = <strong>3</strong>).</li>
+                        <li>El tercero añade una fila de 3 bolas (Total: 1 + 2 + 3 = <strong>6</strong>).</li>
+                    </ul>
+                </div>
+
+                <div class="formula-box mt-8 p-6 rounded-xl">
+                    <h3 class="font-bold text-indigo-900 mb-2">La Secuencia</h3>
+                    <p class="text-lg font-mono text-indigo-600 tracking-wide">1, 3, 6, 10, 15, 21, 28, 36, 45...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTENIDO: FÓRMULA -->
+        <section id="content-form" class="tab-content hidden">
+            <div class="bg-white p-8 rounded-2xl card-shadow max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 3.666L9 16.5V21m0-4.5h4.5" />
+                    </svg>
+                    Fórmula Algebraica
+                </h2>
+
+                <p class="text-gray-600 mb-6">
+                    Para encontrar el <span class="italic font-serif">n-ésimo</span> número triangular, no es necesario sumar todas las filas. Existe una fórmula directa descubierta por los pitagóricos y popularizada por Gauss:
+                </p>
+
+                <div class="bg-gray-50 p-8 rounded-xl border border-gray-200 text-center mb-8">
+                    <span id="math-formula-display" class="text-3xl"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                        <strong class="block text-purple-900 mb-1">T_n</strong>
+                        <span class="text-purple-700">Es el número triangular total (la cantidad de bolas).</span>
+                    </div>
+                    <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                        <strong class="block text-indigo-900 mb-1">n</strong>
+                        <span class="text-indigo-700">Es la posición en la secuencia (o el número de filas del triángulo).</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTENIDO: REPRESENTACIÓN -->
+        <section id="content-rep" class="tab-content hidden h-full">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 h-full">
+                
+                <!-- Panel de Control -->
+                <div class="md:col-span-4 flex flex-col gap-4">
+                    <div class="bg-white p-6 rounded-2xl card-shadow">
+                        <h3 class="font-bold text-gray-900 mb-4 text-lg">Configuración</h3>
+                        
+                        <label class="block text-sm font-medium text-gray-600 mb-2">
+                            Número de filas (n)
+                        </label>
+                        <div class="flex items-center gap-2 mb-6">
+                            <input type="number" id="n-input" min="1" max="50" value="5" 
+                                   class="w-full px-4 py-3 text-xl font-bold text-indigo-600 border-2 border-indigo-100 rounded-xl focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:outline-none transition-all text-center">
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                            <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Cálculo</p>
+                            <div id="calc-steps" class="font-mono text-gray-800 text-sm mb-2">
+                                <!-- JS llenará esto -->
+                            </div>
+                            <div class="border-t border-gray-200 my-2"></div>
+                            <div class="flex justify-between items-end">
+                                <span class="text-sm font-medium text-gray-600">Total:</span>
+                                <span id="total-result" class="text-3xl font-bold text-indigo-600">15</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-xl text-blue-800 text-sm">
+                        <p><strong>Tip:</strong> Prueba con números grandes para ver cómo los puntos se hacen pequeños.</p>
+                    </div>
+                </div>
+
+                <!-- Área de Visualización -->
+                <div class="md:col-span-8 min-h-[400px] md:min-h-[500px] flex flex-col">
+                    <div class="bg-white p-2 rounded-2xl card-shadow flex-grow flex flex-col relative border border-gray-100">
+                        <div class="absolute top-4 right-4 z-10">
+                            <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-1 rounded-md">Canvas Interactivo</span>
+                        </div>
+                        <canvas id="triangleCanvas" class="w-full h-full flex-grow rounded-xl bg-white"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // VARIABLES GLOBALES
+        let currentN = 5;
+        let canvas, ctx;
+        let width, height;
+
+        // INICIALIZACIÓN AL CARGAR
+        document.addEventListener('DOMContentLoaded', () => {
+            // Renderizar fórmula de la pestaña 2
+            katex.render("T_n = \\frac{n(n+1)}{2}", document.getElementById('math-formula-display'), {
+                throwOnError: false,
+                displayMode: true
+            });
+
+            // Referencias DOM
+            canvas = document.getElementById('triangleCanvas');
+            ctx = canvas.getContext('2d');
+            const input = document.getElementById('n-input');
+
+            // Evento Input
+            input.addEventListener('input', (e) => {
+                let val = parseInt(e.target.value);
+                if (isNaN(val) || val < 1) val = 1;
+                if (val > 100) val = 100; // Límite seguro visual
+                currentN = val;
+                updateCalculation();
+                requestAnimationFrame(drawTriangle);
+            });
+
+            // Inicializar vista
+            updateCalculation();
+            
+            // Resize Observer para el canvas responsive
+            const resizeObserver = new ResizeObserver(() => {
+                resizeCanvas();
+            });
+            resizeObserver.observe(canvas.parentElement);
+        });
+
+        // LÓGICA DE PESTAÑAS
+        window.switchTab = function(tabName) {
+            // 1. Actualizar botones
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.remove('text-indigo-600');
+                btn.classList.remove('bg-indigo-50');
+            });
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.add('active');
+
+            // 2. Actualizar contenido
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+
+            // 3. Si es la pestaña de representación, redibujar canvas
+            // Necesario porque canvas tiene tamaño 0 cuando está hidden
+            if (tabName === 'rep') {
+                setTimeout(resizeCanvas, 10);
+            }
+        }
+
+        // CÁLCULOS
+        function updateCalculation() {
+            const result = (currentN * (currentN + 1)) / 2;
+            document.getElementById('total-result').textContent = result;
+            document.getElementById('calc-steps').innerHTML = `
+                ${currentN} (${currentN} + 1) / 2 <br>
+                = (${currentN} × ${currentN+1}) / 2
+            `;
+        }
+
+        // CANVAS
+        function resizeCanvas() {
+            if (!canvas || !canvas.parentElement) return;
+            const parent = canvas.parentElement;
+            
+            // Solo redimensionar si es visible
+            if (parent.clientWidth > 0) {
+                canvas.width = parent.clientWidth;
+                canvas.height = parent.clientHeight;
+                width = canvas.width;
+                height = canvas.height;
+                drawTriangle();
+            }
+        }
+
+        function drawTriangle() {
+            if (!ctx || width === 0) return;
+
+            ctx.clearRect(0, 0, width, height);
+            
+            const n = currentN;
+            
+            // Márgenes y factores geométricos
+            const padding = 40;
+            const availableWidth = width - (padding * 2);
+            const availableHeight = height - (padding * 2);
+            const heightFactor = 0.866; // sqrt(3)/2
+            
+            // Cálculo del radio
+            // 1. Restricción por ancho: la fila de abajo tiene n bolas
+            // Ancho total ≈ n * diametro
+            const radiusByWidth = availableWidth / (n * 2.1); 
+            
+            // 2. Restricción por altura: n filas apiladas
+            // Altura total ≈ n * diametro * 0.866
+            const radiusByHeight = availableHeight / (n * 2 * heightFactor + 2);
+            
+            let radius = Math.min(radiusByWidth, radiusByHeight);
+            
+            // Clamps visuales
+            radius = Math.min(radius, 35); // Máximo tamaño
+            radius = Math.max(radius, 2);  // Mínimo tamaño (puntos)
+
+            const diameter = radius * 2;
+            const rowHeight = diameter * heightFactor;
+
+            // Centrar el triángulo en el canvas
+            const totalTriangleHeight = diameter + (n - 1) * rowHeight;
+            const startY = (height - totalTriangleHeight) / 2 + radius;
+
+            // Dibujar
+            for (let row = 0; row < n; row++) {
+                const ballsInRow = row + 1;
+                const currentRowWidth = (ballsInRow - 1) * diameter;
+                const startX = (width / 2) - (currentRowWidth / 2);
+                const y = startY + (row * rowHeight);
+
+                // Color dinámico
+                const hue = 220 + (row * 40 / n); // Gama de azules
+                ctx.fillStyle = `hsl(${hue}, 80%, 55%)`;
+                
+                for (let col = 0; col < ballsInRow; col++) {
+                    const x = startX + (col * diameter);
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Efecto de brillo solo si son suficientemente grandes
+                    if (radius > 6) {
+                        ctx.beginPath();
+                        ctx.arc(x - radius*0.25, y - radius*0.25, radius*0.25, 0, Math.PI * 2);
+                        ctx.fillStyle = "rgba(255,255,255,0.4)";
+                        ctx.fill();
+                        ctx.fillStyle = `hsl(${hue}, 80%, 55%)`; // Reset
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
